@@ -51,7 +51,7 @@ permalink: /c/
   .qrbox p { margin: 10px 0 0; font-size: 14px; color: var(--ink); }
   .qrbox .zh { font-weight: 650; }
   .idrow { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 10px; font-size: 14px; }
-  .copy { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .copy { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-block; }
   .note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--soft); color: var(--text); font-size: 13px; }
   .paper { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
   .paper:first-of-type { border-top: 0; padding-top: 0; }
@@ -66,6 +66,8 @@ permalink: /c/
   dialog { border: 0; border-radius: 18px; padding: 20px; width: min(92vw, 380px); background: var(--card); color: var(--text); }
   dialog::backdrop { background: rgba(10, 16, 24, 0.55); }
   .close { float: right; border: 0; background: none; font-size: 22px; color: var(--muted); cursor: pointer; line-height: 1; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; max-width: 90vw; padding: 10px 16px;
+    border-radius: 12px; background: var(--ink); color: var(--card); font-size: 14px; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
   footer { text-align: center; margin-top: 16px; color: var(--muted); font-size: 13px; }
   footer a { color: inherit; }
   .devbar { margin-top: 18px; padding: 10px 12px; border: 1px dashed #c48a00; border-radius: 12px; background: #fff8e6; color: #5c4300; font-size: 13px; }
@@ -86,7 +88,7 @@ permalink: /c/
     <section class="primary" id="primary"></section>
     <section class="grid" id="channels"></section>
     <section id="after"></section>
-    <h2 class="connect-h">Papers</h2>
+    <h2 class="connect-h">NeurIPS 2026 papers</h2>
     <section class="primary" id="papers"></section>
     <div class="links more" id="morelinks"></div>
   </div>
@@ -94,6 +96,7 @@ permalink: /c/
   <div id="devbar"></div>
 </main>
 
+<div class="toast" id="toast" hidden></div>
 <dialog id="wechatDialog">
   <button class="close" aria-label="Close" onclick="this.closest('dialog').close()">&times;</button>
   <div id="wechatDialogBody"></div>
@@ -110,18 +113,19 @@ const ME = {
   x: "https://x.com/LiJonassen",
   whatsapp: "https://wa.me/12369990833?text=" + encodeURIComponent("Hi Muchen, we met at NeurIPS 2026 (MoME poster)."),
                   /* number-free alternative: WhatsApp > Settings > QR code > Share, e.g. "https://wa.me/qr/XXXXXXXX" */
-  wechatId: "jonassen233",   /* your WeChat ID: adds "Copy & open WeChat" (copies the ID, then opens the app to paste it in search) */
+  wechatId: "jonassen233",   /* on phones, tapping WeChat copies this ID and opens the app (paste it in search) */
   wechatQr: "wechat-qr.jpg",  /* WeChat > Me > My QR code > Save, cropped to the code */
   papers: [
-    { title: "Mixture-of-Memory Embeddings for Context-Aware Sparse Lookup", venue: "NeurIPS 2026", links: [
+    { title: "Mixture-of-Memory Embeddings for Context-Aware Sparse Lookup", venue: "", links: [
       { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/jojo23333/Mixutre-Of-Memory-Embedding" },
       { label: "Models", icon: "fa-solid fa-cube", href: "https://huggingface.co/jojo23333/MOME-NanoChat-D24-100B" } ] },
-    { title: "LatentHOI: On the Generalizable Hand Object Motion Generation with Latent Hand Diffusion", venue: "CVPR 2025", links: [
-      { label: "Project", icon: "fa-solid fa-globe", href: "https://jojoml.github.io/latentHOI/" },
-      { label: "Paper", icon: "fa-solid fa-file-lines", href: "https://openaccess.thecvf.com/content/CVPR2025/html/Li_LatentHOI_On_the_Generalizable_Hand_Object_Motion_Generation_with_Latent_CVPR_2025_paper.html" } ] },
-    { title: "Leveraging Online Olympiad-Level Math Problems for LLMs Training and Contamination-Resistant Evaluation", venue: "ICML 2025", links: [
-      { label: "Paper", icon: "fa-solid fa-file-lines", href: "https://arxiv.org/abs/2501.14275" },
-      { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/LLM360/aops" } ] }
+    { title: "CoRDS: Coreset-based Representative and Diverse Selection for Streaming Video Understanding", venue: "", links: [
+      { label: "Paper", icon: "fa-solid fa-file-lines", href: "https://arxiv.org/abs/2605.14310" },
+      { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/ailarmhz/CoRDS" } ] },
+    { title: "NanoProteinLM: Towards Hill-Climbable Protein Language Model Research", venue: "AgenticLS workshop · spotlight", links: [
+      { label: "Paper", icon: "fa-solid fa-file-lines", href: "https://www.alphaxiv.org/abs/2609.nanoproteinlm-hill-climbable-protein-models" },
+      { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/Lumin-Science/Nano-ProteinLM" },
+      { label: "Blog", icon: "fa-solid fa-pen-nib", href: "https://jojoml.github.io/blog/2026/nanoproteinlm-agenticls/" } ] }
   ],
   more: [
     { label: "Scholar", icon: "fa-solid fa-graduation-cap", href: "https://scholar.google.com/citations?user=8P1cUOQAAAAJ" },
@@ -132,6 +136,7 @@ const ME = {
 
 const params = new URLSearchParams(location.search);
 const ua = navigator.userAgent || "";
+const isPhone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const isLocal = /^(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
 const detected = /MicroMessenger/i.test(ua) ? "wechat"
   : /LinkedInApp/i.test(ua) ? "linkedin"
@@ -162,6 +167,7 @@ function chanButton(key) {
     (ok ? '' : '<small>not set yet</small>') + '</span>';
   if (!ok) return el("div", { class: "chan todo", title: "Not set yet" }, inner);
   if (key === "wechat") {
+    if (isPhone && ME.wechatId) return wechatAppLink("chan", inner);
     const b = el("button", { class: "chan", type: "button" }, inner);
     b.onclick = openWechat;
     return b;
@@ -169,6 +175,41 @@ function chanButton(key) {
   const attrs = { class: "chan", href: c.href() };
   if (key !== "email") { attrs.target = "_blank"; attrs.rel = "noopener"; }
   return el("a", attrs, inner);
+}
+
+function copyText(t) {
+  let ok = false;
+  try {  /* synchronous copy, so it still counts as part of the tap */
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    ok = document.execCommand("copy"); ta.remove();
+  } catch (e) {}
+  if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+  return ok;
+}
+
+let toastTimer;
+function toast(html) {
+  const t = document.getElementById("toast");
+  t.innerHTML = html; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 8000);
+}
+
+/* WeChat has no public link to a profile, so: copy the ID, open the app, paste it in search.
+   If the app does not open (not installed, or blocked by an in-app browser), show the QR instead. */
+function wechatAppLink(cls, inner) {
+  const a = el("a", { class: cls, href: "weixin://" }, inner);
+  a.onclick = () => {
+    copyText(ME.wechatId);
+    toast("WeChat ID <b>" + ME.wechatId + "</b> copied · paste it in WeChat search");
+    let left = false;
+    const away = () => { left = true; };
+    document.addEventListener("visibilitychange", away, { once: true });
+    window.addEventListener("pagehide", away, { once: true });
+    setTimeout(() => { if (!left && !document.hidden && !document.getElementById("wechatDialog").open) openWechat(); }, 2500);
+  };
+  return a;
 }
 
 function wechatBlock(inWechat) {
@@ -182,18 +223,16 @@ function wechatBlock(inWechat) {
     box.appendChild(el("p", { class: "zh" }, "长按二维码，选择「识别图中的二维码」"));
     box.appendChild(el("p", {}, "Long-press the code, then “Scan QR code in image”."));
   } else {
-    box.appendChild(el("p", {}, "Scan with WeChat. On this phone: save the image, then WeChat → Scan → Album."));
+    box.appendChild(el("p", {}, isPhone ? "Save the image, then WeChat → Scan → Album." : "Scan with WeChat."));
   }
   if (ME.wechatId || isLocal) {
     const row = el("div", { class: "idrow" });
     row.appendChild(el("span", {}, "WeChat ID: <b>" + (ME.wechatId || "not set yet") + "</b>"));
-    if (ME.wechatId) {
-      const btn = el("button", { class: "copy", type: "button" }, inWechat ? "Copy" : "Copy & open WeChat");
-      btn.onclick = async () => {
-        try { await navigator.clipboard.writeText(ME.wechatId); btn.textContent = "Copied"; }
-        catch (e) { btn.textContent = "Select & copy"; }
-        if (!inWechat) setTimeout(() => { location.href = "weixin://"; }, 300);
-      };
+    if (ME.wechatId && !inWechat && isPhone) {
+      row.appendChild(wechatAppLink("copy", "Copy & open WeChat"));
+    } else if (ME.wechatId) {
+      const btn = el("button", { class: "copy", type: "button" }, "Copy");
+      btn.onclick = () => { copyText(ME.wechatId); btn.textContent = "Copied"; };
       row.appendChild(btn);
     }
     box.appendChild(row);
@@ -238,7 +277,7 @@ function render() {
     const item = el("div", { class: "paper" });
     item.appendChild(el("p", {}, p.title));
     const meta = el("div", { class: "meta links" });
-    meta.appendChild(el("span", { class: "venue" }, p.venue));
+    if (p.venue) meta.appendChild(el("span", { class: "venue" }, p.venue));
     for (const l of p.links) meta.appendChild(chip(l));
     item.appendChild(meta);
     pl.appendChild(item);
