@@ -56,6 +56,8 @@ permalink: /c/
   .paper { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
   .paper:first-of-type { border-top: 0; padding-top: 0; }
   .paper p { margin: 0; color: var(--ink); font-weight: 600; font-size: 15px; line-height: 1.35; }
+  .paper .authors { margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .paper .authors b { color: var(--text); font-weight: 650; }
   .paper .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
   .venue { font-size: 12px; font-weight: 650; color: var(--muted); margin-right: 2px; }
   .paper .links a { padding: 3px 10px; font-size: 13px; }
@@ -116,13 +118,16 @@ const ME = {
   wechatId: "jonassen233",   /* on phones, tapping WeChat copies this ID and opens the app (paste it in search) */
   wechatQr: "wechat-qr.jpg",  /* WeChat > Me > My QR code > Save, cropped to the code */
   papers: [
-    { title: "Mixture-of-Memory Embeddings for Context-Aware Sparse Lookup", venue: "", links: [
+    { title: "Mixture-of-Memory Embeddings for Context-Aware Sparse Lookup", venue: "",
+      authors: ["Muchen Li", "Leonid Sigal", "Renjie Liao"], links: [
       { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/jojo23333/Mixutre-Of-Memory-Embedding" },
       { label: "Models", icon: "fa-solid fa-cube", href: "https://huggingface.co/jojo23333/MOME-NanoChat-D24-100B" } ] },
-    { title: "CoRDS: Coreset-based Representative and Diverse Selection for Streaming Video Understanding", venue: "", links: [
+    { title: "CoRDS: Coreset-based Representative and Diverse Selection for Streaming Video Understanding", venue: "",
+      authors: ["Ailar Mahdizadeh", "Puria Azadi", "Muchen Li", "Xiangteng He", "Leonid Sigal"], links: [
       { label: "Paper", icon: "fa-solid fa-file-lines", href: "https://arxiv.org/abs/2605.14310" },
       { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/ailarmhz/CoRDS" } ] },
-    { title: "NanoProteinLM: Towards Hill-Climbable Protein Language Model Research", venue: "AgenticLS workshop · spotlight", links: [
+    { title: "NanoProteinLM: Towards Hill-Climbable Protein Language Model Research", venue: "AgenticLS workshop · spotlight",
+      authors: ["Muchen Li", "Chixiang Lu"], links: [
       { label: "Paper", icon: "fa-solid fa-file-lines", href: "https://www.alphaxiv.org/abs/2609.nanoproteinlm-hill-climbable-protein-models" },
       { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/Lumin-Science/Nano-ProteinLM" },
       { label: "Blog", icon: "fa-solid fa-pen-nib", href: "https://jojoml.github.io/blog/2026/nanoproteinlm-agenticls/" } ] }
@@ -276,6 +281,7 @@ function render() {
   for (const p of ME.papers) {
     const item = el("div", { class: "paper" });
     item.appendChild(el("p", {}, p.title));
+    if (p.authors) item.appendChild(el("div", { class: "authors" }, p.authors.map(a => a === ME.name ? "<b>" + a + "</b>" : a).join(", ")));
     const meta = el("div", { class: "meta links" });
     if (p.venue) meta.appendChild(el("span", { class: "venue" }, p.venue));
     for (const l of p.links) meta.appendChild(chip(l));
