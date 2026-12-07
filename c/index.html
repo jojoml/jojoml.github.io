@@ -63,7 +63,10 @@ permalink: /c/
   .paper .authors { margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--muted); }
   .paper .authors b { color: var(--text); font-weight: 650; }
   .paper .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
-  .venue { font-size: 12px; font-weight: 650; color: var(--muted); margin-right: 2px; }
+  .paper .venue { margin-top: 6px; font-size: 13px; font-weight: 650; color: var(--ink); }
+  .paper .venue b { font-weight: 750; }
+  .paper .when { display: flex; gap: 6px; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .paper .when i { margin-top: 3px; font-size: 12px; }
   .paper .links a { padding: 3px 10px; font-size: 13px; }
   .more { margin-top: 14px; }
   .links { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -90,13 +93,13 @@ permalink: /c/
       <p class="tag" id="tagline"></p>
       <span class="event" id="event"></span>
     </header>
+    <h2 class="connect-h">NeurIPS 2026 papers</h2>
+    <section class="primary" id="papers"></section>
     <h2 class="connect-h">Let's connect on:</h2>
     <section class="primary" id="primary"></section>
     <section class="grid" id="channels"></section>
     <section id="coffee"></section>
     <section id="after"></section>
-    <h2 class="connect-h">NeurIPS 2026 papers</h2>
-    <section class="primary" id="papers"></section>
     <div class="links more" id="morelinks"></div>
   </div>
   <footer><a href="https://jojoml.github.io">jojoml.github.io</a></footer>
@@ -124,19 +127,29 @@ const ME = {
   wechatQr: "wechat-qr.jpg",  /* WeChat > Me > My QR code > Save, cropped to the code */
   coffee: "https://calendar.app.google/K6Jxwp5SMKxbbW6o7",   /* calendar booking page, e.g. Google Calendar appointment schedule "https://calendar.app.google/..." or "https://calendly.com/..." */
   papers: [
-    { title: "Mixture-of-Memory Embeddings for Context-Aware Sparse Lookup", venue: "",
+    { title: "Mixture-of-Memory Embeddings for Context-Aware Sparse Lookup",
+      venue: "NeurIPS 2026 · Poster <b>#S4611</b>",
+      when: "Sydney Poster Session 3 · Wed, Dec 9, 10:00–13:00 AEDT · ICC Sydney, Halls 1–4",
       authors: ["Muchen Li", "Leonid Sigal", "Renjie Liao"], links: [
+      { label: "NeurIPS", icon: "fa-solid fa-building-columns", href: "https://neurips.cc/virtual/2026/loc/sydney/poster/154940" },
+      { label: "alphaXiv", icon: "fa-solid fa-file-lines", href: "https://www.alphaxiv.org/abs/2609.15126" },
       { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/jojo23333/Mixutre-Of-Memory-Embedding" },
       { label: "Models", icon: "fa-solid fa-cube", href: "https://huggingface.co/jojo23333/MOME-NanoChat-D24-100B" } ] },
-    { title: "CoRDS: Coreset-based Representative and Diverse Selection for Streaming Video Understanding", venue: "",
-      authors: ["Ailar Mahdizadeh", "Puria Azadi", "Muchen Li", "Xiangteng He", "Leonid Sigal"], links: [
-      { label: "Paper", icon: "fa-solid fa-file-lines", href: "https://arxiv.org/abs/2605.14310" },
-      { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/ailarmhz/CoRDS" } ] },
-    { title: "NanoProteinLM: Towards Hill-Climbable Protein Language Model Research", venue: "AgenticLS workshop · spotlight",
+    { title: "NanoProteinLM: Towards Hill-Climbable Protein Language Model Research",
+      venue: "NeurIPS 2026 AgenticLS Workshop · Spotlight",
+      when: "Fri, Dec 11 · ICC Sydney, Grand Ballroom B1",
       authors: ["Muchen Li", "Chixiang Lu"], links: [
-      { label: "Paper", icon: "fa-solid fa-file-lines", href: "https://www.alphaxiv.org/abs/2609.nanoproteinlm-hill-climbable-protein-models" },
+      { label: "NeurIPS", icon: "fa-solid fa-building-columns", href: "https://neurips.cc/virtual/2026/loc/sydney/workshop/137498" },
+      { label: "alphaXiv", icon: "fa-solid fa-file-lines", href: "https://www.alphaxiv.org/abs/2609.nanoproteinlm-hill-climbable-protein-models" },
       { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/Lumin-Science/Nano-ProteinLM" },
-      { label: "Blog", icon: "fa-solid fa-pen-nib", href: "https://jojoml.github.io/blog/2026/nanoproteinlm-agenticls/" } ] }
+      { label: "Blog", icon: "fa-solid fa-pen-nib", href: "https://jojoml.github.io/blog/2026/nanoproteinlm-agenticls/" } ] },
+    { title: "CoRDS: Coreset-based Representative and Diverse Selection for Streaming Video Understanding",
+      venue: "NeurIPS 2026 · Poster <b>#P259</b>",
+      when: "Paris Poster Session 6 · Fri, Dec 11, 15:00–17:00 CET · Palais des congrès, Poster Hall",
+      authors: ["Ailar Mahdizadeh", "Puria Azadi", "Muchen Li", "Xiangteng He", "Leonid Sigal"], links: [
+      { label: "NeurIPS", icon: "fa-solid fa-building-columns", href: "https://neurips.cc/virtual/2026/loc/paris/poster/153844" },
+      { label: "alphaXiv", icon: "fa-solid fa-file-lines", href: "https://www.alphaxiv.org/abs/2605.14310" },
+      { label: "Code", icon: "fa-brands fa-github", href: "https://github.com/ailarmhz/CoRDS" } ] }
   ],
   more: [
     { label: "Resume", icon: "fa-solid fa-file-pdf", href: "/assets/pdf/muchen-li-cv-2026-11.pdf" },
@@ -292,8 +305,9 @@ function render() {
     const item = el("div", { class: "paper" });
     item.appendChild(el("p", {}, p.title));
     if (p.authors) item.appendChild(el("div", { class: "authors" }, p.authors.map(a => a === ME.name ? "<b>" + a + "</b>" : a).join(", ")));
+    if (p.venue) item.appendChild(el("div", { class: "venue" }, p.venue));
+    if (p.when) item.appendChild(el("div", { class: "when" }, '<i class="fa-solid fa-location-dot" aria-hidden="true"></i>' + p.when));
     const meta = el("div", { class: "meta links" });
-    if (p.venue) meta.appendChild(el("span", { class: "venue" }, p.venue));
     for (const l of p.links) meta.appendChild(chip(l));
     item.appendChild(meta);
     pl.appendChild(item);
