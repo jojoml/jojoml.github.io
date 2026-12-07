@@ -45,6 +45,10 @@ permalink: /c/
   .chan b { display: block; font-size: 15px; line-height: 1.2; }
   .chan small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
   .chan.todo { border-style: dashed; opacity: 0.75; cursor: default; }
+  .coffee { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin-top: 10px; border-radius: 14px;
+    background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 650; text-decoration: none; }
+  .coffee i { font-size: 18px; }
+  .coffee.todo { background: none; color: var(--muted); border: 1px dashed var(--line); font-weight: 500; }
   .qrbox { text-align: center; padding: 16px; border-radius: 16px; background: var(--soft); }
   .qrbox img, .qrbox .qrph { width: 220px; height: 220px; border-radius: 10px; background: #fff; display: block; margin: 0 auto; }
   .qrph { display: flex !important; align-items: center; justify-content: center; text-align: center; color: #5f6b7a; font-size: 13px; padding: 16px; border: 2px dashed #b9c3cf; }
@@ -89,6 +93,7 @@ permalink: /c/
     <h2 class="connect-h">Let's connect on:</h2>
     <section class="primary" id="primary"></section>
     <section class="grid" id="channels"></section>
+    <section id="coffee"></section>
     <section id="after"></section>
     <h2 class="connect-h">NeurIPS 2026 papers</h2>
     <section class="primary" id="papers"></section>
@@ -117,6 +122,7 @@ const ME = {
                   /* number-free alternative: WhatsApp > Settings > QR code > Share, e.g. "https://wa.me/qr/XXXXXXXX" */
   wechatId: "jonassen233",   /* on phones, tapping WeChat copies this ID and opens the app (paste it in search) */
   wechatQr: "wechat-qr.jpg",  /* WeChat > Me > My QR code > Save, cropped to the code */
+  coffee: "https://calendar.app.google/K6Jxwp5SMKxbbW6o7",   /* calendar booking page, e.g. Google Calendar appointment schedule "https://calendar.app.google/..." or "https://calendly.com/..." */
   papers: [
     { title: "Mixture-of-Memory Embeddings for Context-Aware Sparse Lookup", venue: "",
       authors: ["Muchen Li", "Leonid Sigal", "Renjie Liao"], links: [
@@ -133,6 +139,7 @@ const ME = {
       { label: "Blog", icon: "fa-solid fa-pen-nib", href: "https://jojoml.github.io/blog/2026/nanoproteinlm-agenticls/" } ] }
   ],
   more: [
+    { label: "Resume", icon: "fa-solid fa-file-pdf", href: "/assets/pdf/muchen-li-cv-2026-11.pdf" },
     { label: "Scholar", icon: "fa-solid fa-graduation-cap", href: "https://scholar.google.com/citations?user=8P1cUOQAAAAJ" },
     { label: "Website", icon: "fa-solid fa-house", href: "https://jojoml.github.io" }
   ]
@@ -275,6 +282,9 @@ function render() {
     order = ["linkedin", "x", "whatsapp", "wechat", "email"];
   }
   for (const k of order) { const b = chanButton(k); if (b) grid.appendChild(b); }
+  const mug = '<i class="fa-solid fa-mug-hot" aria-hidden="true"></i>';
+  if (ME.coffee) document.getElementById("coffee").appendChild(el("a", { class: "coffee", href: ME.coffee, target: "_blank", rel: "noopener" }, mug + "Book a coffee with me"));
+  else if (isLocal) document.getElementById("coffee").appendChild(el("div", { class: "coffee todo" }, mug + "Book a coffee with me · link not set yet"));
 
   const chip = w => el("a", { href: w.href, target: "_blank", rel: "noopener" }, '<i class="' + w.icon + '"></i>' + w.label);
   const pl = document.getElementById("papers");
