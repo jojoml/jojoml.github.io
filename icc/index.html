@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ICC Sydney · NeurIPS 2026 schedule and 3D map</title>
+<meta name="description" content="Unofficial attendee guide: the NeurIPS 2026 Sydney schedule, and where each session is inside ICC Sydney, with a walk-through made from video filmed on site.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="3D map of ICC Sydney"></canvas>
+
+<!-- the schedule: search, the days, the day's sessions, and the entry that was tapped -->
+<aside id="panel">
+  <button id="grab" aria-label="Show or hide the schedule"><i></i></button>
+  <header>NeurIPS 2026 · ICC Sydney</header>
+  <label class="search"><input id="q" type="search" placeholder="Search sessions, posters, people, rooms" autocomplete="off" aria-label="Search the program"></label>
+  <div class="chips" id="days" role="group" aria-label="Day"></div>
+  <div id="note" class="muted"><b class="beta">Beta</b>Still being improved every day · <a href="https://jojoml.github.io/c/" target="_blank" rel="noopener">say hi to the maker</a></div>
+  <div id="count" class="muted"></div>
+  <ul id="results" aria-label="Schedule"></ul>
+  <section id="detail" hidden></section>
+  <footer id="about" class="muted">Unofficial guide made by <a href="https://jojoml.github.io/c/" target="_blank" rel="noopener">an attendee</a> · programme from <a href="https://neurips.cc/virtual/2026/loc/sydney/calendar" target="_blank" rel="noopener">neurips.cc</a></footer>
+</aside>
+
+<div id="place" aria-live="off"><b></b><span></span></div>
+<div id="names" aria-hidden="true"></div>
+<div id="maplabel" hidden></div>
+<div id="lvl" role="group" aria-label="Floor"></div>
+
+<!-- the one bar: on the map, what to do with the room that is lit; at eye level, the way back to the map -->
+<div id="bar" hidden>
+  <div id="loc" hidden><div class="t"></div><div class="s muted"></div></div>
+  <div id="progress" hidden><i></i></div>
+  <div class="row">
+    <button id="look" class="primary" hidden>Look around</button>
+    <button id="walk" hidden>Walk there</button>
+    <button id="map" class="primary" hidden>‹ Map</button>
+    <button id="play" hidden>Pause</button>
+    <span id="dist" class="muted" hidden></span>
+    <span id="hint" class="muted" hidden>Drag to look · arrow keys to walk</span>
+  </div>
+</div>
+
+<div id="joy" aria-label="Move"><i></i></div>
+<div id="loading">Loading venue…</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
