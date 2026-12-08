@@ -18,9 +18,11 @@ a { color: var(--link); }
 /* ---- the schedule ----------------------------------------------------------------------------------------------------- */
 #panel { position: fixed; left: 12px; top: 12px; bottom: 12px; width: var(--pw); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); z-index: 5; }
 #panel > * { flex: 0 0 auto; }                 /* in a short window only the list gives way */
-#grab { display: none; }
+#grab, #tog { display: none; }
+.top { display: flex; gap: 8px; }
+.search { flex: 1 1 auto; min-width: 0; }
 #panel header { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
-.search input { width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid #ced4da; background: #fff; outline: none; }
+.search input { width: 100%; text-overflow: ellipsis; padding: 9px 12px; border-radius: 6px; border: 1px solid #ced4da; background: #fff; outline: none; }
 .search input:focus { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(54, 124, 255, .18); }
 /* the days: the official calendar's blue header boxes, as a row to pick from */
 .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px; }
@@ -115,14 +117,22 @@ body.render #panel, body.render #bar, body.render #place, body.render #lvl, body
   body.map #joy, #hint { display: none !important; }
 }
 @media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  :root { --peek: 78px; }
   body { font-size: 15px; }
-  /* the schedule is a sheet that slides up from the bottom edge; closed, only the search box shows */
+  /* the schedule is a sheet that slides up from the bottom edge; closed, its handle, the search box and the button that opens it show */
   #panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: min(88dvh, 760px); border-radius: 16px 16px 0 0; border-width: 1px 0 0; padding: 0 12px calc(8px + var(--sab));
            transform: translateY(calc(100% - var(--peek) - var(--sab))); transition: transform .26s cubic-bezier(.2, .8, .2, 1); z-index: 8; gap: 8px; will-change: transform; box-shadow: 0 -4px 18px rgba(20, 30, 50, .18); }
   body.sheet #panel { transform: none; }
-  body:not(.sheet) #panel > :not(#grab):not(.search) { visibility: hidden; }
-  #grab { display: block; width: 100%; height: 18px; min-height: 0; padding: 0; background: none; border: 0; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-  #grab i { display: block; width: 40px; height: 4px; border-radius: 2px; background: #c3c9d1; margin: 8px auto 0; }
+  body:not(.sheet):not(.sheetdrag) #panel > :not(#grab):not(.top) { visibility: hidden; }
+  body:not(.sheet) #panel { touch-action: none; }                 /* closed: the whole strip is a handle, swipe it up */
+  #panel.drag { transition: none; }
+  #grab { display: block; width: 100%; height: 26px; min-height: 0; margin-bottom: -8px; padding: 0; background: none; border: 0; -webkit-user-select: none; user-select: none; touch-action: none; }
+  #grab:hover { background: none; }
+  #grab i { display: block; width: 44px; height: 5px; border-radius: 3px; background: #b4bcc6; margin: 0 auto; }
+  #tog { display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; font-weight: 600; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  #tog::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 2px 2px 0 0; transform: translateY(2px) rotate(-45deg); }
+  body.sheet #tog::after { transform: translateY(-2px) rotate(135deg); }
+  body.sheet #tog .o, body:not(.sheet) #tog .c { display: none; }
   #panel header { display: none; }
   .search input { font-size: 16px; padding: 9px 12px; }                 /* 16 px: iOS does not zoom the page on focus */
   #detail { max-height: 56%; }

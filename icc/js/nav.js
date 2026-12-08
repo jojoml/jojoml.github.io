@@ -77,8 +77,11 @@ export class Nav {
     if (startPos) push(startPos.clone(), { a: null, b: keys[0], source: 'plan' });
     for (let i = 0; i < keys.length - 1; i++) {
       const a = keys[i], b = keys[i + 1];
-      const m = { a, b, source: this.edgeSource(a, b), stairs: this.nodes[a].level !== this.nodes[b].level };
-      for (const p of this.edgePoints(a, b)) push(p, m);
+      // a change of floor is "stairs" on the flight itself; the few steps to its foot and from its head are ordinary floor
+      const cross = this.nodes[a].level !== this.nodes[b].level, pts = this.edgePoints(a, b);
+      const m = { a, b, source: this.edgeSource(a, b), stairs: false }, ms = cross ? { ...m, stairs: true } : m;
+      const onFloor = (p, q) => Math.abs(p.y - q.y) < 0.02 && this.E.some(e => Math.abs(e - p.y) < 0.02);
+      pts.forEach((p, j) => push(p, onFloor(p, pts[j ? j - 1 : Math.min(1, pts.length - 1)]) ? m : ms));
     }
     if (keys.length === 1) push(this.pos(keys[0]), { a: keys[0], b: keys[0], source: 'plan' });
     if (raw.length >= 2) {               // arrive two steps in front of the destination

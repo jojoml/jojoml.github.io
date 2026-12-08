@@ -21,7 +21,10 @@
 <aside id="panel">
   <button id="grab" aria-label="Show or hide the schedule"><i></i></button>
   <header>NeurIPS 2026 · ICC Sydney</header>
-  <label class="search"><input id="q" type="search" placeholder="Search sessions, posters, people, rooms" autocomplete="off" aria-label="Search the program"></label>
+  <div class="top">
+    <label class="search"><input id="q" type="search" placeholder="Search sessions, posters, people, rooms" autocomplete="off" aria-label="Search the program"></label>
+    <button id="tog" type="button" aria-label="Show or hide the schedule"><span class="o">Schedule</span><span class="c">Close</span></button>
+  </div>
   <div class="chips" id="days" role="group" aria-label="Day"></div>
   <div id="note" class="muted"><b class="beta">Beta</b>Still being improved every day · <a href="https://jojoml.github.io/c/" target="_blank" rel="noopener">say hi to the maker</a></div>
   <div id="count" class="muted"></div>

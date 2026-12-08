@@ -67,6 +67,11 @@ async function boot() {
     tracks.edges = tracks.edges || {};
     D.plates = fit.plates || {};
     for (const [k, pts] of Object.entries(fit.edges || {})) { const [a, b] = k.split('|'); if (!tracks.edges[k] && !tracks.edges[b + '|' + a]) tracks.edges[k] = pts; }
+    // the stairs and escalators found on site: the walking graph changes floor at those, and world.js draws them there
+    const gone = new Set(fit.drop || []);
+    nav.edges = nav.edges.filter(([a, b]) => !gone.has(a + '|' + b) && !gone.has(b + '|' + a));
+    for (const e of fit.add || []) if (nav.nodes[e[0]] && nav.nodes[e[1]]) nav.edges.push(e);
+    D.stairs = fit.stairs || {};
   }
   buildTextures();
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: RENDER, powerPreference: 'high-performance' });
@@ -697,7 +702,46 @@ function initUI(nav) {
   const sheet = (open) => { document.body.classList.toggle('sheet', open); if (!open) $('q').blur(); if (S.map) { mapInset(); setTimeout(mapInset, 380); } };
   initUI.sheet = sheet;
   $('q').addEventListener('focus', () => { if (SMALL()) sheet(true); });
-  $('grab').addEventListener('click', () => sheet(!document.body.classList.contains('sheet')));
+  const flip = () => sheet(!document.body.classList.contains('sheet'));
+  $('grab').addEventListener('click', flip);
+  $('tog').addEventListener('click', flip);
+  // ... and it follows the finger: swipe the closed strip up from anywhere on it, pull the handle down to put it away
+  const panel = $('panel');
+  let pull = null, pulled = -1e9;
+  const shut = () => { const cs = getComputedStyle(panel); return panel.offsetHeight - (parseFloat(cs.getPropertyValue('--peek')) || 62) - Math.max(0, parseFloat(cs.paddingBottom) - 8); };
+  panel.addEventListener('pointerdown', (e) => {
+    if (!SMALL() || pull || (e.pointerType === 'mouse' && e.button)) return;
+    const open = document.body.classList.contains('sheet');
+    if (open && !e.target.closest('#grab')) return;                 // open: the list scrolls and the buttons work as usual
+    const max = shut();
+    pull = { id: e.pointerId, y0: e.clientY, from: open ? 0 : max, max, y: open ? 0 : max, v: 0, ly: e.clientY, lt: e.timeStamp, on: false };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!pull || e.pointerId !== pull.id) return;
+    const dy = e.clientY - pull.y0;
+    if (!pull.on) {
+      if (Math.abs(dy) < 8) return;
+      pull.on = true; panel.classList.add('drag'); document.body.classList.add('sheetdrag'); $('q').blur();
+      try { panel.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is already gone */ }
+    }
+    pull.y = Math.max(0, Math.min(pull.max, pull.from + dy));
+    panel.style.transform = `translateY(${pull.y}px)`;
+    const dt = e.timeStamp - pull.lt;
+    if (dt > 0) { pull.v = 0.5 * pull.v + 0.5 * (e.clientY - pull.ly) / dt; pull.ly = e.clientY; pull.lt = e.timeStamp; }
+  });
+  const drop = (e) => {
+    if (!pull || e.pointerId !== pull.id) return;
+    const d = pull;
+    pull = null;
+    if (!d.on) return;
+    panel.classList.remove('drag'); document.body.classList.remove('sheetdrag'); panel.style.transform = '';
+    pulled = performance.now();
+    sheet(e.type === 'pointercancel' ? d.from === 0 : Math.abs(d.v) > 0.3 ? d.v < 0 : d.y < d.max * 0.6);   // a flick decides; a slow drag opens once it is 40% up
+  };
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
+  panel.addEventListener('click', (e) => { if (performance.now() - pulled < 400) { e.preventDefault(); e.stopPropagation(); } }, true);   // the click that ends a drag is not a tap
+  panel.addEventListener('click', (e) => { if (SMALL() && !document.body.classList.contains('sheet') && !e.target.closest('input, button, a')) sheet(true); });   // closed: a tap beside the search box opens it too
   // floors (map), and the bar
   $('lvl').innerHTML = [0, 1, 2, 3, 4, 5].map(l => `<button data-l="${l}" title="${l === 0 ? 'Ground' : 'Level ' + l}">${l === 0 ? 'G' : l}</button>`).join('');
   $('lvl').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b || !S.map) return; S.map.level = +b.dataset.l; S.map.target.y = world.elevations[S.map.level]; syncBar(); });

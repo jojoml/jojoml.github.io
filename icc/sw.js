@@ -5,7 +5,7 @@
 //   Pieces of the scan carry the scan's own build in the address (?v=…) and never change: they are kept apart and
 //   outlive a publication that left the scan alone.
 //   (on a development machine: the network first, so an edit shows on reload)
-const BUILD = '27dace7079';
+const BUILD = '7036335933';
 const CACHE = 'icc-' + BUILD, PIECES = 'icc-scan';
 const DEV = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
 const SHELL = ['./', 'style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',

@@ -90,6 +90,7 @@ export function makeMaterials() {
     glass: markApprox(new THREE.MeshLambertMaterial({ color: 0x9fd0e6, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }), 1),
     mullion: wall({ color: 0x3a4046 }), rail: wall({ color: 0x8d9399 }), stair: lambert({ color: 0x5d6168 }, true, 3),
     stairTimber: lambert({ ...t('timber') }, true, 3), doorTimber: wall({ ...t('timber') }), doorDark: wall({ color: 0x26282c }),   // drawn doors give way to the filmed ones; the name plate beside them stays
+    escalator: lambert({ color: 0x33363b }, true, 3), wallYellow: lambert({ color: 0xe6c531 }, true, 3),
     slab: lambert({ color: 0xc9c7c1, side: THREE.DoubleSide }),
     ground: lambert({ color: 0xa7a59e }), water: lambert({ color: 0x3f7a94 }), park: lambert({ color: 0x5c8a4a }),
     boulevard: lambert({ color: 0xb8b3a8 }), mass: lambert({ color: 0xcfd3d6, side: THREE.DoubleSide }),
@@ -162,7 +163,19 @@ export function buildWorld(venue, nav, details) {
   // ---- level connectors (stairs / escalators), all approximate -------------------------------------------
   const connectors = {};            // "a|b" -> [Vector3] path at floor height (a -> b)
   const holes = {};                 // level -> [ring]  cut from that level's floors and from the ceiling below
+  const flights = [];               // the stairs and escalators found on site (pipeline/08_plan_fit.py, STAIRS), drawn as measured
   const sameLevelEdges = [];
+  // Across a flight, seen going up: the steps (if any) in the middle, escalators beside them. Offsets are to the right.
+  const ESC = 1.2;
+  const lanes = (st) => {
+    const w = st.stair || 0, out = [];
+    if (!w) { for (let i = 0; i < st.esc; i++) out.push((i - (st.esc - 1) / 2) * ESC); return out; }
+    for (let i = 0; i < st.esc; i++) {
+      const s = st.side === 'both' ? (i % 2 ? 1 : -1) : st.side === 'l' ? -1 : 1, k = st.side === 'both' ? i >> 1 : i;
+      out.push(s * (w / 2 + ESC * (k + 0.5)));
+    }
+    return out;
+  };
   for (const [a, b] of nav.edges) {
     const A = node(a), B = node(b);
     if (A.level === B.level) { sameLevelEdges.push([a, b]); continue; }
@@ -170,7 +183,23 @@ export function buildWorld(venue, nav, details) {
     const L = node(lo), H = node(hi), y0 = E[L.level], y1 = E[H.level], rise = y1 - y0;
     const dx = H.xz[0] - L.xz[0], dz = H.xz[1] - L.xz[1], d = Math.hypot(dx, dz);
     let pts;
-    if (d >= 1.45 * rise) {
+    const st = (details.stairs || {})[lo + '|' + hi];
+    if (st) {
+      // to the foot over the lower floor, up the flight, from its head over the upper floor
+      const F = new THREE.Vector3(st.foot[0], y0, st.foot[1]), T = new THREE.Vector3(st.head[0], y1, st.head[1]);
+      const run = Math.hypot(T.x - F.x, T.z - F.z), ux = (T.x - F.x) / run, uz = (T.z - F.z) / run, rx = -uz, rz = ux;       // u: up the flight, r: to its right
+      // (a step on the level before the first tread and after the last, so that the walk meets the flight square on;
+      // lo_way, hi_way: where a filmed wall stands between a spot and its flight, the way round it)
+      const way = (list, y) => (list || []).map(p => new THREE.Vector3(p[0], y, p[1]));
+      pts = [new THREE.Vector3(L.xz[0], y0, L.xz[1]), ...way(st.lo_way, y0), new THREE.Vector3(F.x - ux * 0.9, y0, F.z - uz * 0.9), F,
+             T, new THREE.Vector3(T.x + ux * 0.9, y1, T.z + uz * 0.9), ...way(st.hi_way, y1).reverse(), new THREE.Vector3(H.xz[0], y1, H.xz[1])];
+      pts = pts.filter((p, i) => !i || p.distanceTo(pts[i - 1]) > 0.3);
+      const off = lanes(st), half = (st.stair || 0) / 2;
+      const lo_ = Math.min(-half, ...off.map(o => o - ESC / 2)), hi_ = Math.max(half, ...off.map(o => o + ESC / 2)), mid = (lo_ + hi_) / 2;
+      flights.push({ st, F, T, run, ux, uz, rx, rz, off, lo: lo_, hi: hi_, low: L.level, high: H.level });
+      const cut = Math.min(1, 3.2 / rise);      // the opening in the upper floor: over the part of the flight with less than ~3 m of headroom
+      (holes[H.level] = holes[H.level] || []).push(rectRing(T.x - ux * run * cut + rx * mid, T.z - uz * run * cut + rz * mid, T.x - ux * 0.15 + rx * mid, T.z - uz * 0.15 + rz * mid, (hi_ - lo_) / 2 + 0.15));
+    } else if (d >= 1.45 * rise) {
       pts = [new THREE.Vector3(L.xz[0], y0, L.xz[1]), new THREE.Vector3(H.xz[0], y1, H.xz[1])];
       const cut = Math.min(1, 3.2 / rise);      // part of the run with < ~3 m headroom under the upper slab
       const sx = H.xz[0] - dx * cut, sz = H.xz[1] - dz * cut;
@@ -329,6 +358,7 @@ export function buildWorld(venue, nav, details) {
       if (done.has(b + '|' + a)) continue;
       done.add(key);
       const timber = (details.timberStairs || []).some(k => key.includes(k));
+      if ((details.stairs || {})[key] || (details.stairs || {})[b + '|' + a]) continue;          // drawn below, as measured
       for (let i = 0; i < pts.length - 1; i++) {
         const P = pts[i], Q = pts[i + 1];
         const dx = Q.x - P.x, dz = Q.z - P.z, dy = Q.y - P.y, d = Math.hypot(dx, dz);
@@ -349,6 +379,61 @@ export function buildWorld(venue, nav, details) {
           bs.get('rail').quad(D.clone().setY(D.y - 0.03), C.clone().setY(C.y - 0.03), C.clone().setY(C.y + 0.03), D.clone().setY(D.y + 0.03))
             .quad(C.clone().setY(C.y - 0.03), D.clone().setY(D.y - 0.03), D.clone().setY(D.y + 0.03), C.clone().setY(C.y + 0.03));
         }
+      }
+    }
+    // The flights found on site: steps of the measured width between foot and head, the escalators beside them, a
+    // landing where the plan has no floor to step off onto, and at the halls the yellow wall the stair runs along.
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    for (const f of flights) {
+      const { st, F, T, run, ux, uz, rx, rz } = f, y0 = F.y, y1 = T.y, rise = y1 - y0, rot = Math.atan2(-uz, ux);
+      const at = (t, o, dy = 0) => V(F.x + ux * run * t + rx * o, y0 + rise * Math.min(1, Math.max(0, t)) + dy, F.z + uz * run * t + rz * o);
+      const ribbon = (key, o0, o1, t0, t1, dy0 = 0, dy1 = dy0) => {                          // a strip along the flight between two offsets
+        const A = at(t0, o0, dy0), B = at(t1, o0, dy0), C = at(t1, o1, dy1), D = at(t0, o1, dy1);
+        bs.get(key).quad(A, B, C, D).quad(B, A, D, C);
+      };
+      const mat = st.look === 'timber' ? 'stairTimber' : 'stair';
+      if (st.stair) {
+        const steps = Math.max(2, Math.round(rise / 0.17)), w = st.stair;
+        for (let k = 0; k < steps; k++) {
+          const t = (k + 0.5) / steps;
+          bs.get(mat).box(F.x + ux * run * t, y0 + rise * ((k + 1) / steps) - 0.09, F.z + uz * run * t, run / steps + 0.02, 0.18, w, rot, 1);
+        }
+        for (const s of [-1, 1]) {                                                           // a glass balustrade with a handrail on each open side
+          if (f.off.some(o => Math.sign(o) === s)) continue;
+          ribbon('glass', s * w / 2, s * w / 2, 0, 1, 0, 1.0);
+          ribbon('rail', s * w / 2, s * w / 2, 0, 1, 0.97, 1.03);
+        }
+      }
+      for (const o of f.off) {                                                               // an escalator: dark steps between two glass sides, black handrails, a plate at each end
+        for (const [t0, t1] of [[-1.1 / run, 0], [0, 1], [1, 1 + 1.1 / run]]) {
+          ribbon('escalator', o - 0.32, o + 0.32, t0, t1, 0.02);
+          for (const s of [-1, 1]) {
+            ribbon('escalator', o + s * 0.42, o + s * 0.42, t0, t1, -0.7, 0.05);
+            ribbon('glass', o + s * 0.42, o + s * 0.42, t0, t1, 0.05, 0.92);
+            ribbon('escalator', o + s * 0.34, o + s * 0.5, t0, t1, 0.94);
+          }
+        }
+      }
+      for (const [P, lvl, dir] of [[F, f.low, -1], [T, f.high, 1]]) {                        // somewhere to stand at either end
+        const q = [P.x + ux * dir * 1.5, P.z + uz * dir * 1.5];
+        if (walkableAt(lvl, q[0], q[1])) continue;
+        const mid = (f.lo + f.hi) / 2, len = 3.2;
+        bs.get('stair').box(P.x + ux * dir * len / 2 + rx * mid, P.y - 0.13, P.z + uz * dir * len / 2 + rz * mid, len, 0.2, f.hi - f.lo + 0.6, rot);
+      }
+      if (st.yellow) {
+        const o = st.yellow === 'l' ? f.lo - 0.25 : f.hi + 0.25, a0 = at(-0.4 / run, o), a1 = at(1 + 1.2 / run, o);
+        bs.get('wallYellow').wall(a0.x, a0.z, a1.x, a1.z, y0, y1 + 3.6);
+      }
+    }
+    // the way from a flight's head to the spot it serves, where the plan has no floor under it
+    for (const [key, pts] of Object.entries(connectors)) {
+      const [a, b] = key.split('|');
+      if (!(details.stairs || {})[key]) continue;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const P = pts[i], Q = pts[i + 1], lvl = E.findIndex(e => Math.abs(e - P.y) < 0.02);
+        if (Math.abs(Q.y - P.y) > 0.02 || lvl < 0 || walkableAt(lvl, (P.x + Q.x) / 2, (P.z + Q.z) / 2)) continue;
+        const d = Math.hypot(Q.x - P.x, Q.z - P.z);
+        bs.get('stair').box((P.x + Q.x) / 2, P.y - 0.13, (P.z + Q.z) / 2, d + 1.2, 0.2, 2.4, Math.atan2(-(Q.z - P.z), Q.x - P.x));
       }
     }
     const g = new THREE.Group(); g.name = 'connectors'; root.add(g);
